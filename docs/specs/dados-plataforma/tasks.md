@@ -11,7 +11,7 @@ Uma por vez; parar e reportar entre tasks.
 - [x] T3 — Salvar dados (RF-02, RF-09) — dep. T1
   - Arquivos: `features/legal/schemas.ts`, `features/legal/settings.ts`, `features/legal/actions.ts`
   - Pronto: zod com erros por campo (CA-03); upsert + auditoria só do diff, sem evento se nada mudou (CA-09); não-MASTER barrado (CA-02)
-- [ ] T4 — Publicar com marcadores + overview (RF-04/05/06/07) — dep. T2, T3
+- [x] T4 — Publicar com marcadores + overview (RF-04/05/06/07) — dep. T2, T3
   - Arquivos: `features/legal/service.ts`, `features/legal/templates.ts`
   - Pronto: versão gravada sem `{{` (CA-04); recusa lista faltantes (CA-05/06); overview traz `settingsUpdatedAt` e `missing`
 - [ ] T5 — Página, formulário e menu (RF-01) — dep. T3

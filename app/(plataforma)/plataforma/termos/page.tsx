@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { LegalPublisher } from "@/components/organisms/LegalPublisher";
 import { publishLegalDocumentAction } from "@/features/legal/actions";
 import { legalOverview } from "@/features/legal/service";
-import { LEGAL_TEMPLATES } from "@/features/legal/templates";
 import { platformActor } from "@/features/platform/actor";
 import { requireMaster } from "@/lib/session";
 
@@ -34,7 +33,7 @@ export default async function TermosPage() {
             acceptedCount={overview[type].acceptedCount}
             activeUsers={overview.activeUsers}
             history={overview[type].history}
-            initialContent={overview[type].current?.content ?? LEGAL_TEMPLATES[type]}
+            initialContent={overview[type].draft}
             publishAction={publishLegalDocumentAction}
           />
         ))}

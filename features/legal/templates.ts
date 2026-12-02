@@ -1,11 +1,11 @@
 import type { LegalDocumentType } from "@/generated/prisma/enums";
 
-/** Rascunhos para o MASTER editar. Não são texto jurídico; os marcadores impedem a publicação sem edição. */
+/** Rascunhos para o MASTER editar. Não são texto jurídico; {{marcadores}} vêm de /plataforma/dados na publicação. */
 export const LEGAL_TEMPLATES: Record<LegalDocumentType, string> = {
   TERMS: `Termos de uso — Rascunho, revisar com assessoria jurídica antes de publicar
 
 1. Quem somos
-O BeeDock é operado por [PREENCHER: razão social da plataforma], CNPJ [PREENCHER: CNPJ], com sede em [PREENCHER: cidade/UF] ("BeeDock").
+O BeeDock é operado por {{razao_social}}, CNPJ {{cnpj}}, com sede em {{cidade_uf}} ("BeeDock").
 
 2. O serviço
 O BeeDock é um sistema de gestão online para estamparias: lançamentos de entradas e saídas, recibos, cadastro de clientes, pedidos com recebimentos e relatórios. Cada empresa usuária enxerga apenas os próprios dados.
@@ -20,10 +20,10 @@ A empresa é responsável pela veracidade dos dados lançados, pelo uso conforme
 Toda alteração feita no sistema é registrada (quem, o quê e quando) em um histórico que não pode ser editado nem apagado. Isso protege a empresa e o BeeDock e faz parte do serviço.
 
 6. Disponibilidade e suporte
-Trabalhamos para manter o serviço disponível, mas ele pode ficar indisponível por manutenção ou por falhas de terceiros. Suporte: [PREENCHER: canal de suporte e prazos de atendimento].
+Trabalhamos para manter o serviço disponível, mas ele pode ficar indisponível por manutenção ou por falhas de terceiros. Suporte: {{suporte}}.
 
 7. Preço e pagamento
-[PREENCHER: condições comerciais do piloto/plano, ou "sem cobrança durante o piloto"].
+{{condicoes_comerciais}}
 
 8. Encerramento
 A empresa pode pedir o encerramento a qualquer momento. O BeeDock pode suspender ou encerrar contas em caso de descumprimento destes termos ou de uso que ameace a segurança. Ao encerrar, a empresa pode exportar os seus dados (arquivo JSON) e tem 30 dias, contados da suspensão por encerramento, para fazê-lo; depois disso os dados da empresa são excluídos. O histórico de auditoria é mantido pelo prazo legal.
@@ -32,15 +32,15 @@ A empresa pode pedir o encerramento a qualquer momento. O BeeDock pode suspender
 Podemos atualizar estes termos. Quando houver nova versão, o sistema pede um novo aceite no próximo acesso.
 
 10. Foro
-Estes termos seguem a lei brasileira. Fica eleito o foro de [PREENCHER: comarca/UF] para resolver disputas.
+Estes termos seguem a lei brasileira. Fica eleito o foro de {{foro}} para resolver disputas.
 `,
   PRIVACY: `Política de privacidade — Rascunho, revisar com assessoria jurídica antes de publicar
 
 1. Controlador e operador
-Sobre os dados de acesso dos usuários, o controlador é [PREENCHER: razão social da plataforma], CNPJ [PREENCHER: CNPJ]. Sobre os dados de clientes e lançamentos de cada empresa, a empresa é a controladora e o BeeDock é operador.
+Sobre os dados de acesso dos usuários, o controlador é {{razao_social}}, CNPJ {{cnpj}}. Sobre os dados de clientes e lançamentos de cada empresa, a empresa é a controladora e o BeeDock é operador.
 
 2. Encarregado (DPO)
-[PREENCHER: nome e e-mail de contato do encarregado]
+{{encarregado_nome}}, pelo e-mail {{encarregado_email}}.
 
 3. Dados tratados
 - Usuários: nome, e-mail, senha (guardada só como hash), papel na empresa, IP e navegador usados nos acessos e nos aceites.

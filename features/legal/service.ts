@@ -3,8 +3,10 @@ import { type Actor, appendPlatformAudit } from "@/lib/audit";
 import { db, withScope, type Tx } from "@/lib/db";
 import { FieldError } from "@/features/platform/errors";
 import { assertMaster, isUnique, type PlatformActor } from "@/features/platform/service";
+import { fillLegalPlaceholders } from "./placeholders";
 import { type LegalDocRef, pendingDocuments } from "./rules";
 import type { PublishLegalInput } from "./schemas";
+import { LEGAL_TEMPLATES } from "./templates";
 
 type Client = Tx | typeof db;
 export type LegalDoc = LegalDocRef & { content: string; publishedAt: Date };
@@ -88,14 +90,21 @@ export async function publishLegalDocumentTx(
 ): Promise<{ id: string; version: number }> {
   await assertMaster(actor, "platform.legal_publish");
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"legal:" + input.type}))`;
+  const settings = await tx.platformSettings.findUnique({ where: { id: "platform" } });
+  const { content, missing, unknown } = fillLegalPlaceholders(input.content, settings ?? {});
+  const problems = [
+    missing.length && `Preencha em Dados da plataforma: ${missing.join(", ")}.`,
+    unknown.length && `Marcador desconhecido: ${unknown.join(", ")}.`,
+  ].filter(Boolean);
+  if (problems.length) throw new FieldError("content", problems.join(" "));
   const last = await tx.legalDocument.aggregate({ where: { type: input.type }, _max: { version: true } });
   const version = (last._max.version ?? 0) + 1;
-  const doc = await tx.legalDocument.create({ data: { type: input.type, version, content: input.content } });
+  const doc = await tx.legalDocument.create({ data: { type: input.type, version, content } });
   await appendPlatformAudit(tx, actor, {
     action: "platform.legal_publish",
     entityType: "LegalDocument",
     entityId: doc.id,
-    after: { type: input.type, version, length: input.content.length },
+    after: { type: input.type, version, length: content.length },
   });
   return { id: doc.id, version };
 }
@@ -111,8 +120,16 @@ export async function publishLegalDocument(actor: PlatformActor, input: PublishL
 
 export type LegalOverview = Record<
   LegalDocumentType,
-  { current: LegalDoc | null; acceptedCount: number; history: { version: number; publishedAt: Date }[] }
-> & { activeUsers: number };
+  {
+    current: LegalDoc | null;
+    acceptedCount: number;
+    history: { version: number; publishedAt: Date }[];
+    /** Texto inicial do editor: versão vigente ou rascunho. */
+    draft: string;
+    /** Rótulos de dados vazios usados nos marcadores do texto inicial. */
+    missing: string[];
+  }
+> & { activeUsers: number; settingsUpdatedAt: Date | null };
 
 export async function legalOverview(actor: PlatformActor): Promise<LegalOverview> {
   await assertMaster(actor, "platform.legal_view");
@@ -122,15 +139,19 @@ export async function legalOverview(actor: PlatformActor): Promise<LegalOverview
       platformRole: "USER",
       memberships: { some: { active: true, organization: { status: "ACTIVE" } } },
     } as const;
-    const [docs, activeUsers] = await Promise.all([
+    const [docs, activeUsers, settings] = await Promise.all([
       tx.legalDocument.findMany({ orderBy: { version: "desc" } }),
       tx.user.count({ where: active }),
+      tx.platformSettings.findUnique({ where: { id: "platform" } }),
     ]);
-    const out = { activeUsers } as LegalOverview;
+    const out = { activeUsers, settingsUpdatedAt: settings?.updatedAt ?? null } as LegalOverview;
     for (const type of TYPES) {
       const ofType = docs.filter((d) => d.type === type);
       const cur = ofType[0] ?? null;
+      const draft = cur?.content ?? LEGAL_TEMPLATES[type];
       out[type] = {
+        draft,
+        missing: fillLegalPlaceholders(draft, settings ?? {}).missing,
         current: cur,
         // só quem está no denominador, para a razão não passar de 100%
         acceptedCount: cur ? await tx.legalAcceptance.count({ where: { documentId: cur.id, user: active } }) : 0,

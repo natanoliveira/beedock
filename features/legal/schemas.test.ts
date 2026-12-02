@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fillLegalPlaceholders } from "./placeholders";
 import { acceptTermsSchema, publishLegalSchema } from "./schemas";
 import { LEGAL_TEMPLATES } from "./templates";
 
@@ -15,8 +16,10 @@ describe("publishLegalSchema", () => {
   it("aceita texto válido", () => {
     expect(publishLegalSchema.safeParse({ type: "PRIVACY", content: "Texto válido e completo." }).success).toBe(true);
   });
-  it.each(["TERMS", "PRIVACY"] as const)("modelo %s nunca passa sem edição", (type) => {
-    expect(publishLegalSchema.safeParse({ type, content: LEGAL_TEMPLATES[type] }).success).toBe(false);
+  it.each(["TERMS", "PRIVACY"] as const)("modelo %s só usa marcadores conhecidos e exige os dados", (type) => {
+    const r = fillLegalPlaceholders(LEGAL_TEMPLATES[type], {});
+    expect(r.unknown).toEqual([]);
+    expect(r.missing).toContain("Razão social");
   });
 });
 
