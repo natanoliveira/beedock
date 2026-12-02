@@ -6,6 +6,7 @@ import { withScope, type Tx } from "@/lib/db";
 import { onlyDigits } from "@/lib/document";
 import { getFinancialSettings } from "@/features/transactions/service";
 import { todayIn } from "@/features/transactions/period";
+import { deleteReceipt } from "@/features/transactions/storage";
 import { anonymizedName } from "./rules";
 import type { CustomerFilters, CustomerInput } from "./schemas";
 
@@ -255,14 +256,14 @@ export async function deleteCustomer(ctx: TenantContext, id: string): Promise<vo
 /** LGPD: troca os dados pessoais por marcadores e limpa o pagador dos lançamentos dos pedidos. Irreversível. */
 export async function anonymizeCustomer(ctx: TenantContext, id: string, input: { reason: string }): Promise<void> {
   await authorize(ctx, "customer.anonymize");
-  await withAudit(
+  const { receipts } = await withAudit(
     ctx,
-    (r: { cleared: number; at: Date }) => ({
+    (r: { cleared: number; at: Date; receipts: string[] }) => ({
       action: "customer.anonymize",
       entityType: "Customer",
       entityId: id,
       before: { anonymizedAt: null },
-      after: { anonymizedAt: r.at, transactionsCleared: r.cleared },
+      after: { anonymizedAt: r.at, transactionsCleared: r.cleared, receiptsRemoved: r.receipts.length },
       reason: input.reason,
     }),
     async (tx) => {
@@ -290,13 +291,19 @@ export async function anonymizeCustomer(ctx: TenantContext, id: string, input: {
         },
       });
       const orderIds = (await tx.order.findMany({ where: { customerId: id }, select: { id: true } })).map((o) => o.id);
+      const linked = { orderId: { in: orderIds } };
+      const receipts = (
+        await tx.transaction.findMany({ where: { ...linked, receiptUrl: { not: null } }, select: { receiptUrl: true } })
+      ).map((t) => t.receiptUrl as string);
       const cleared = await tx.transaction.updateMany({
-        where: { orderId: { in: orderIds } },
-        data: { payerName: name, payerDocument: null },
+        where: linked,
+        data: { payerName: name, payerDocument: null, receiptUrl: null },
       });
-      return { cleared: cleared.count, at };
+      return { cleared: cleared.count, at, receipts };
     },
   );
+  // comprovante pode trazer nome/documento do pagador; apagado só depois do commit (falha fica no log, não desfaz)
+  for (const path of receipts) await deleteReceipt(ctx.organizationId, path);
 }
 
 /** Admin: clientes cuja última movimentação é anterior à retenção da empresa. Nada é automático. */

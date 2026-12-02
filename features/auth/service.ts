@@ -8,6 +8,7 @@ const LOCK_MINUTES = 15;
 const IP_WINDOW_MINUTES = 15;
 export const IP_MAX_FAILURES = 20;
 const SESSION_MAX_DAYS = 7;
+const SESSION_PURGE_DAYS = 30;
 export const DEFAULT_IDLE_MINUTES = 60;
 
 export type LoginResult =
@@ -144,6 +145,10 @@ export async function verifyCredentials(email: string, password: string, meta: R
       where: { id: user.id },
       data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() },
     });
+    // LGPD: sessão guarda IP/navegador; encerradas há mais de 30 dias saem (o login já registrou na auditoria)
+    // ponytail: limpeza no login em vez de tarefa agendada; vira Vercel Schedule se a tabela crescer
+    const stale = new Date(Date.now() - SESSION_PURGE_DAYS * 86_400_000);
+    await tx.session.deleteMany({ where: { OR: [{ expiresAt: { lt: stale } }, { revokedAt: { lt: stale } }] } });
     await appendAudit(tx, actor, { action: "auth.login", entityType: "Session", entityId: created.id });
     return created;
   });

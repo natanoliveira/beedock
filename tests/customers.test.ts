@@ -188,12 +188,16 @@ describe.skipIf(!APP_URL || !OWNER_URL)("service de clientes", () => {
     const { anonymizedName } = await import("@/features/customers/rules");
     const { id } = await svc.createCustomer(admin, { ...person, email: "m@x.com", document: "52998224725", address: "Rua A" });
     const order = await mkOrder(id, "DELIVERED", 10_000, 4000);
+    const receipt = `org/${orgA}/receipts/anon-test.pdf`;
+    await owner.transaction.updateMany({ where: { orderId: order.id }, data: { receiptUrl: receipt } });
     await svc.anonymizeCustomer(admin, id, { reason: "pedido do titular via WhatsApp" });
+    const { deleteReceipt } = await import("@/features/transactions/storage");
+    expect(deleteReceipt).toHaveBeenCalledWith(orgA, receipt);
     const c = await owner.customer.findUniqueOrThrow({ where: { id } });
     expect(c).toMatchObject({ name: anonymizedName(id), phone: "", email: null, document: null, address: null, note: null });
     expect(c.anonymizedAt).not.toBeNull();
     const t = await owner.transaction.findFirstOrThrow({ where: { orderId: order.id } });
-    expect(t).toMatchObject({ payerName: anonymizedName(id), payerDocument: null });
+    expect(t).toMatchObject({ payerName: anonymizedName(id), payerDocument: null, receiptUrl: null });
     const log = await owner.auditLog.findFirstOrThrow({ where: { action: "customer.anonymize", entityId: id } });
     expect(log.reason).toBe("pedido do titular via WhatsApp");
     expect(log.before).toEqual({ anonymizedAt: null });

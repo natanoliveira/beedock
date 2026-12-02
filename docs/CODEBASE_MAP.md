@@ -208,7 +208,7 @@ Editar atualiza OrderPayment e Transaction juntos (`order_payment.update` + `tra
 `cancelOrder` (`order.update`): trava o pedido; recusa já cancelado e Entregue; sem recebido o estorno é proibido; com recebido é obrigatório de R$ 0,01 até o recebido (forma ativa, data não futura); grava `CANCELED`/`canceledAt`, audita `order.cancel` (motivo, `after.refundCents`) e cria a saída `ORDER_REFUND` ("Estorno pedido #N") com `transaction.create`. Os recebimentos ficam intactos.
 
 ### Anonimização LGPD
-`anonymizeCustomer` (Admin): trava o cliente; recusa já anonimizado e pedido OPEN/READY; troca nome pelo marcador (`Cliente removido #xxxx`, sha256 do id) e zera phone/email/document/address/note; limpa `payerName`/`payerDocument` de todos os lançamentos com `orderId` dos pedidos do cliente; audita `customer.anonymize` com motivo e `transactionsCleared`, `before` sem PII. Irreversível. Retenção: `listCustomersForReview` compara a última movimentação (cliente, pedido, recebimento) com hoje − `customerRetentionMonths`; nada é automático.
+`anonymizeCustomer` (Admin): trava o cliente; recusa já anonimizado e pedido OPEN/READY; troca nome pelo marcador (`Cliente removido #xxxx`, sha256 do id) e zera phone/email/document/address/note; limpa `payerName`/`payerDocument`/`receiptUrl` de todos os lançamentos com `orderId` dos pedidos do cliente e apaga os comprovantes no Blob depois do commit; audita `customer.anonymize` com motivo e `transactionsCleared`, `before` sem PII. Irreversível. Retenção: `listCustomersForReview` compara a última movimentação (cliente, pedido, recebimento) com hoje − `customerRetentionMonths`; nada é automático.
 
 ### Aceite de termos
 Publicar versão (MASTER, `/plataforma/termos`) cria `LegalDocument` + `platform.legal_publish`. Todo guard `requireAcceptedSession` calcula `pendingTerms` (versão vigente sem `LegalAcceptance` do usuário; MASTER isento) e redireciona a `/aceite`; `acceptTermsAction` grava `LegalAcceptance` + `auth.terms_accept` (via `appendPlatformAudit`) e vai a `/inicio`. Convite exige a caixa de aceite quando há documento publicado (erro `terms`); a conta e o aceite saem na mesma tx. `/aceite` e `logoutAction` não passam pelo guard de termos.
@@ -224,6 +224,8 @@ Publicar versão (MASTER, `/plataforma/termos`) cria `LegalDocument` + `platform
 
 ## Gotchas
 
+- Login apaga sessões expiradas/revogadas há mais de 30 dias (`SESSION_PURGE_DAYS`, LGPD: IP/navegador); sem tarefa agendada.
+- Dependências: `pnpm.overrides` força versões corrigidas de transitivas (cross-spawn, effect, zod, hono, body-parser); `shadcn` é devDependency (só CLI + `shadcn/tailwind.css` no build).
 - RLS habilitado mas **não FORCE** na migration `rls_audit`; papel owner ignora — app protegido por `assertRlsRole()` (conectar com `beedock_app`).
 - `Session`, `User`, `Organization` sem RLS — consultáveis via `db.x` fora de `withScope`. `include: { memberships }` fora de `withScope` volta vazio (RLS).
 - Último Admin ativo: `changeMemberRole`/`setMemberActive` travam as memberships ADMIN da empresa com `FOR UPDATE` e recusam com `LAST_ADMIN` (concorrência segura).

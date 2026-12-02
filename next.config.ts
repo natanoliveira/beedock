@@ -10,6 +10,7 @@ const csp = [
   "font-src 'self'",
   "connect-src 'self' https://viacep.com.br",
   "frame-ancestors 'none'",
+  "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
 ].join("; ");
