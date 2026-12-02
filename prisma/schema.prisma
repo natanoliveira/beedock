@@ -416,3 +416,21 @@ model AuditLog {
   @@index([userId])
   @@index([action, ip, occurredAt])
 }
+
+// Dados da plataforma (linha única, id = 'platform'): preenchem os marcadores dos termos e o rodapé público. Sem RLS.
+model PlatformSettings {
+  id              String   @id @default("platform")
+  tradeName       String   @default("BeeDock")
+  legalName       String?
+  cnpj            String?
+  address         String?
+  city            String?
+  dpoName         String?
+  dpoEmail        String?
+  supportChannel  String?
+  supportWhatsapp String?
+  commercialTerms String?
+  forum           String?
+  updatedAt       DateTime @updatedAt
+  updatedById     String?
+}
