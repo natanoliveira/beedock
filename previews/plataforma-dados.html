@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plataforma → Dados</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#ece3cf;color:#1e160c;padding:24px}
+h1{font-size:20px;margin:0 0 4px}p.s{margin:0 0 16px;color:#6b5b43;font-size:14px;max-width:760px}
+nav.c{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+nav.c button{border:1px solid #1e160c;background:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+nav.c button.on{background:#1e160c;color:#f5a400}
+.frame{background:#fbf6ea;border:1px solid #e6d9ba;border-radius:12px;overflow:auto;margin:0 auto;height:760px;transition:width .2s}
+.frame.desk{width:1100px;max-width:100%}.frame.mob{width:390px}
+header{background:#1e160c;color:#f7eedc;position:sticky;top:0;z-index:2}
+header .tp{height:6px;background:repeating-linear-gradient(-45deg,#f5a400 0 12px,#1e160c 12px 24px)}
+header .in{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:56px}
+.hx{width:24px;height:28px;background:#f5a400;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);flex:none}
+.brand{font-weight:800}
+.menu{display:flex;gap:4px;font-size:13px;font-weight:700;margin-left:auto;align-self:stretch}
+.menu span{padding:0 10px;display:flex;align-items:center;opacity:.75;position:relative}
+.menu span.on{opacity:1}.menu span.on:after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:4px;background:#f5a400;border-radius:4px 4px 0 0}
+.mob .menu{margin-left:0;overflow-x:auto;width:100%}
+.mob header .in{flex-wrap:wrap;padding-top:8px}
+main{padding:24px;display:grid;gap:16px;max-width:900px}.mob main{padding:16px}
+.t{font-weight:900;font-size:30px;margin:0}.mob .t{font-size:24px}
+.lead{color:#6b5b43;font-size:14px;margin:-8px 0 0}
+fieldset{background:#fff;border:1px solid #e6d9ba;border-radius:12px;padding:18px;margin:0;display:grid;gap:14px}
+fieldset h2{font-size:18px;font-weight:800;margin:0}fieldset .h{color:#6b5b43;font-size:13px;margin:2px 0 0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mob .g{grid-template-columns:1fr}
+.full{grid-column:1/-1}
+label{display:grid;gap:6px;font-size:14px;font-weight:700}
+input,textarea{font:inherit;font-weight:400;border:2px solid #e6d9ba;border-radius:8px;padding:10px 12px;background:#fbf6ea;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+.k{font-family:ui-monospace,monospace;font-size:12px;font-weight:400;color:#6b5b43}
+.bad input,.bad textarea{border-color:#c0392b}.err{color:#c0392b;font-size:13px;font-weight:400}
+.alert{background:#fde3df;color:#a52a1a;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:700}
+.note{background:#fdf0cf;border:1px solid #f5a40055;border-radius:10px;padding:12px 14px;font-size:14px}
+.bar{position:sticky;bottom:0;background:#fbf6eaf2;border-top:1px solid #e6d9ba;padding:12px 16px;margin:0 -16px}
+.desk .bar{position:static;background:none;border:0;padding:0;margin:0}
+.btn{background:#f5a400;color:#1e160c;border:0;border-radius:10px;padding:12px 22px;font-weight:800;font-size:15px}
+.mob .btn{width:100%}
+.ft{border-top:1px dashed #d9c9a3;padding-top:12px;font-size:12px;color:#6b5b43}
+.toast{position:fixed;right:24px;bottom:24px;background:#1e160c;color:#f7eedc;padding:10px 14px;border-radius:8px;font-size:14px;display:none}
+.toast.on{display:block}
+</style></head><body>
+<h1>Plataforma → Dados da plataforma</h1>
+<p class="s">Formulário do MASTER. Cada campo mostra o marcador que usa nos termos. Só o nome fantasia é obrigatório para salvar; os demais são exigidos na publicação, se o texto usar o marcador. Abaixo, como o rodapé público fica com esses dados.</p>
+<nav class="c" id="st"><button class="on" data-s="cheio">Preenchido</button><button data-s="vazio">Primeiro acesso (vazio)</button><button data-s="erro">Erro ao salvar</button></nav>
+<nav class="c" id="vp"><button class="on" data-v="desk">Desktop 1280</button><button data-v="mob">Celular 390</button></nav>
+
+<div class="frame desk" id="f">
+  <header><div class="tp"></div><div class="in"><div class="hx"></div><span class="brand">BeeDock · Plataforma</span>
+    <div class="menu"><span>Empresas</span><span>Usuários</span><span>Auditoria</span><span>Termos</span><span class="on">Dados</span></div></div></header>
+  <main>
+    <p class="t">Dados da plataforma</p>
+    <p class="lead">Usados nos termos e na política (ao publicar) e no rodapé das páginas públicas.</p>
+    <div class="note" id="vz" hidden>Nada salvo ainda. Preencha e salve; depois publique os termos em <u>Termos</u>.</div>
+    <div class="alert" id="al" hidden>Corrija os campos destacados.</div>
+
+    <fieldset><div><h2>Empresa</h2><p class="h">Quem opera o BeeDock.</p></div>
+      <div class="g">
+        <label>Nome fantasia *<input data-v="BeeDock" value="BeeDock"><span class="k">{{nome_fantasia}}</span></label>
+        <label>Razão social<input data-v="Bee Tecnologia Ltda"><span class="k">{{razao_social}}</span></label>
+        <label id="cnpj">CNPJ<input inputmode="numeric" data-v="11.222.333/0001-81" data-e="11.222.333/0001-00"><span class="k">{{cnpj}}</span></label>
+        <label>Cidade/UF<input data-v="Fortaleza/CE"><span class="k">{{cidade_uf}}</span></label>
+        <label class="full">Endereço<input data-v="Rua das Flores, 100, Aldeota"><span class="k">{{endereco}}</span></label>
+      </div></fieldset>
+
+    <fieldset><div><h2>Encarregado (DPO)</h2><p class="h">Contato para pedidos de titulares (LGPD).</p></div>
+      <div class="g">
+        <label>Nome<input data-v="Maria Souza"><span class="k">{{encarregado_nome}}</span></label>
+        <label id="dpo">E-mail<input type="email" data-v="dpo@beedock.com.br" data-e="dpo@beedock"><span class="k">{{encarregado_email}}</span></label>
+      </div></fieldset>
+
+    <fieldset><div><h2>Suporte</h2></div>
+      <div class="g">
+        <label class="full">Canal e prazos<textarea data-v="WhatsApp e e-mail, de segunda a sexta, 9h às 18h; resposta em até 1 dia útil."></textarea><span class="k">{{suporte}}</span></label>
+        <label>WhatsApp<input type="tel" inputmode="tel" data-v="(85) 98888-7777"><span class="k">{{suporte_whatsapp}}</span></label>
+      </div></fieldset>
+
+    <fieldset><div><h2>Contrato</h2></div>
+      <div class="g">
+        <label class="full">Condições comerciais<textarea data-v="Sem cobrança durante o piloto."></textarea><span class="k">{{condicoes_comerciais}}</span></label>
+        <label>Foro (comarca/UF)<input data-v="Fortaleza/CE"><span class="k">{{foro}}</span></label>
+      </div></fieldset>
+
+    <div class="bar"><button class="btn" onclick="document.querySelector('.toast').classList.add('on');setTimeout(()=>document.querySelector('.toast').classList.remove('on'),1800)">Salvar alterações</button></div>
+
+    <div class="ft" id="ft"></div>
+  </main>
+</div>
+<div class="toast">Dados salvos.</div>
+<script>
+const f=document.getElementById('f');
+const ins=[...f.querySelectorAll('[data-v]')];
+function state(s){
+  ins.forEach(i=>{i.value=s==='vazio'?(i.dataset.v==='BeeDock'?'BeeDock':''):(s==='erro'&&i.dataset.e?i.dataset.e:i.dataset.v);});
+  document.getElementById('vz').hidden=s!=='vazio';
+  document.getElementById('al').hidden=s!=='erro';
+  for(const [id,msg] of [['cnpj','CNPJ inválido.'],['dpo','E-mail inválido.']]){
+    const l=document.getElementById(id);l.classList.toggle('bad',s==='erro');
+    l.querySelector('.err')?.remove();
+    if(s==='erro'){const e=document.createElement('span');e.className='err';e.textContent=msg;l.insertBefore(e,l.querySelector('.k'));}
+  }
+  document.getElementById('ft').innerHTML='Rodapé público (login, /termos, /privacidade): '+(s==='vazio'
+    ?'<b>Termos de uso · Política de privacidade</b> (como hoje)'
+    :'<b>Termos de uso · Política de privacidade</b><br>BeeDock · Bee Tecnologia Ltda · CNPJ 11.222.333/0001-81 · Encarregado: dpo@beedock.com.br');
+}
+document.getElementById('st').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#st button').forEach(x=>x.classList.toggle('on',x===b));state(b.dataset.s)};
+document.getElementById('vp').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#vp button').forEach(x=>x.classList.toggle('on',x===b));f.className='frame '+b.dataset.v};
+state('cheio');
+</script>
+</body></html>

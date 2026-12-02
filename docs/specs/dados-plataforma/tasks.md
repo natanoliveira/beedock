@@ -14,7 +14,7 @@ Uma por vez; parar e reportar entre tasks.
 - [x] T4 — Publicar com marcadores + overview (RF-04/05/06/07) — dep. T2, T3
   - Arquivos: `features/legal/service.ts`, `features/legal/templates.ts`
   - Pronto: versão gravada sem `{{` (CA-04); recusa lista faltantes (CA-05/06); overview traz `settingsUpdatedAt` e `missing`
-- [ ] T5 — Página, formulário e menu (RF-01) — dep. T3
+- [x] T5 — Página, formulário e menu (RF-01) — dep. T3
   - Arquivos: `app/(plataforma)/plataforma/dados/page.tsx`, `components/organisms/PlatformSettingsForm/`, `components/organisms/PlatformNav/index.tsx`
   - Pronto: item "Dados" no menu (CA-01); salvar repopula e mostra erros; preview em `previews/` antes
 - [ ] T6 — Avisos em /plataforma/termos (RF-06/07) — dep. T4

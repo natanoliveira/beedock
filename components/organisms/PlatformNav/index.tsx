@@ -13,9 +13,10 @@ const ITEMS = [
   { href: "/plataforma/usuarios", label: "Usuários", match: (p: string) => p.startsWith("/plataforma/usuarios") },
   { href: "/plataforma/auditoria", label: "Auditoria", match: (p: string) => p.startsWith("/plataforma/auditoria") },
   { href: "/plataforma/termos", label: "Termos", match: (p: string) => p.startsWith("/plataforma/termos") },
+  { href: "/plataforma/dados", label: "Dados", match: (p: string) => p.startsWith("/plataforma/dados") },
 ];
 
-/** Menu da plataforma (MASTER): Empresas | Usuários | Auditoria | Termos. */
+/** Menu da plataforma (MASTER): Empresas | Usuários | Auditoria | Termos | Dados. */
 export function PlatformNav({ className }: { className?: string }) {
   const pathname = usePathname();
   return (
