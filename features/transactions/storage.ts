@@ -1,6 +1,6 @@
 import "server-only";
 import { del, get, put } from "@vercel/blob";
-import { blobToken, blobUploadEnabled } from "@/lib/blob";
+import { blobAuth, blobUploadEnabled } from "@/lib/blob";
 import { logger } from "@/lib/logger";
 import { FieldError } from "@/features/platform/errors";
 
@@ -44,13 +44,13 @@ export async function uploadReceipt(organizationId: string, transactionId: strin
   if (!SAFE_ID.test(organizationId) || !SAFE_ID.test(transactionId)) {
     throw new FieldError("receipt", "Arquivo inválido ou corrompido.");
   }
-  const token = blobToken();
-  if (!token) throw new FieldError("receipt", "Upload de comprovante não configurado neste ambiente.");
+  const auth = blobAuth();
+  if (!auth) throw new FieldError("receipt", "Upload de comprovante não configurado neste ambiente.");
   try {
     const { pathname } = await put(`org/${organizationId}/receipts/${transactionId}-${Date.now()}.${ext}`, file, {
       access: "private",
       contentType: file.type,
-      token,
+      ...auth,
     });
     return pathname;
   } catch (e) {
@@ -64,10 +64,10 @@ export async function deleteReceipt(organizationId: string, pathname: string): P
     logger.warn("receipt.delete_rejected", { organizationId });
     return;
   }
-  const token = blobToken();
-  if (!token) return;
+  const auth = blobAuth();
+  if (!auth) return;
   try {
-    await del(pathname, { token });
+    await del(pathname, auth);
   } catch (e) {
     if (e instanceof Error && e.name === "BlobNotFoundError") return;
     logger.error("receipt.delete_failed", e, { pathname });
@@ -79,9 +79,9 @@ export async function readReceipt(
   pathname: string,
 ): Promise<{ stream: ReadableStream; contentType: string } | null> {
   if (!ownsPath(organizationId, pathname)) return null;
-  const token = blobToken();
-  if (!token) return null;
-  const res = await get(pathname, { access: "private", token });
+  const auth = blobAuth();
+  if (!auth) return null;
+  const res = await get(pathname, { access: "private", ...auth });
   if (!res || res.statusCode !== 200) return null;
   return { stream: res.stream, contentType: res.blob.contentType };
 }

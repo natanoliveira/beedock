@@ -43,7 +43,7 @@ graph TB
 ## Deploy
 
 - **Produção na Vercel** (import do GitHub pelo painel; push em `main` publica). `vercel.json` ainda com `regions: ["iad1"]`; banco Neon em sa-east-1 → trocar para `gru1`.
-- Envs de prod: `DATABASE_URL` (papel `beedock_app`), `DIRECT_URL` (migrations), `AUTH_SECRET`, `AUTH_URL`, `AUDIT_HMAC_KEY`, `BLOB_READ_WRITE_TOKEN`, `BREVO_API_KEY`, `MAIL_FROM`, `SEED_MASTER_*`.
+- Envs de prod: `DATABASE_URL` (papel `beedock_app`), `DIRECT_URL` (migrations), `AUTH_SECRET`, `AUTH_URL`, `AUDIT_HMAC_KEY`, `BLOB_STORE_ID` (OIDC; ou `BLOB_READ_WRITE_TOKEN` local), `BREVO_API_KEY`, `MAIL_FROM`, `SEED_MASTER_*`.
 - Migrations em prod: `prisma migrate deploy` com `DIRECT_URL` de prod (nunca `migrate dev`). Seed `--prune` é recusado em produção.
 
 ## Directory Structure
@@ -89,7 +89,7 @@ prompt-beedock.md        spec original do produto
 | `request.ts` | `requestMeta`: ip (x-real-ip → x-forwarded-for), userAgent, requestId |
 | `env.ts` | zod das envs (lança no import) |
 | `timezones.ts` | fusos do Brasil (`BR_TIMEZONES`: valor IANA + rótulo acentuado com UTC), `timezoneOptions(current)` mantém fuso legado |
-| `blob.ts` | `blobToken`/`blobUploadEnabled` (formato do token Vercel Blob, fonte única) |
+| `blob.ts` | `blobAuth`/`blobUploadEnabled`: token read-write válido ou OIDC com `BLOB_STORE_ID` (fonte única) |
 | `form-state.ts` | `FormState`, `toFormState`, `plainValues` — compartilhado pelas actions |
 | `logger.ts` | JSON + `maskPii` |
 | `document.ts`, `color.ts`, `format-date.ts`, `resize-image.ts`, `utils.ts` | helpers |

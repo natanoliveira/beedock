@@ -1,6 +1,6 @@
 import "server-only";
 import { del, put } from "@vercel/blob";
-import { blobToken } from "@/lib/blob";
+import { blobAuth } from "@/lib/blob";
 import { logger } from "@/lib/logger";
 
 const TYPES = ["image/png", "image/jpeg", "image/webp"];
@@ -8,8 +8,8 @@ const MAX_BYTES = 1_048_576;
 
 /** Valida e envia o logo (campo `logo`); compartilhado entre MASTER e Admin. */
 export async function storeLogo(organizationId: string, fd: FormData): Promise<{ url: string } | { error: string }> {
-  const token = blobToken();
-  if (!token) return { error: "Upload de logo não configurado neste ambiente." };
+  const auth = blobAuth();
+  if (!auth) return { error: "Upload de logo não configurado neste ambiente." };
   const file = fd.get("logo");
   if (!(file instanceof File) || file.size === 0) return { error: "Selecione uma imagem." };
   if (!TYPES.includes(file.type)) return { error: "Use uma imagem PNG, JPG ou WebP." };
@@ -18,7 +18,7 @@ export async function storeLogo(organizationId: string, fd: FormData): Promise<{
     const { url } = await put(`org/${organizationId}/logo-${Date.now()}.webp`, file, {
       access: "public",
       contentType: file.type,
-      token,
+      ...auth,
     });
     return { url };
   } catch (e) {
@@ -29,15 +29,15 @@ export async function storeLogo(organizationId: string, fd: FormData): Promise<{
 
 /** Remove o blob depois do commit, só se for da própria empresa; falha só é logada (sobra de blob não quebra nada). */
 export async function deleteLogoBlob(url: string, organizationId: string): Promise<void> {
-  const token = blobToken();
-  if (!token) return;
+  const auth = blobAuth();
+  if (!auth) return;
   const file = url.split("/").pop();
   try {
     if (!new URL(url).pathname.startsWith(`/org/${organizationId}/`)) {
       logger.error("logo.delete_skipped", new Error("url fora do prefixo da empresa"), { file });
       return;
     }
-    await del(url, { token });
+    await del(url, auth);
   } catch (e) {
     logger.error("logo.delete_failed", e, { file });
   }
