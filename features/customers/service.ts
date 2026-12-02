@@ -3,8 +3,8 @@ import { balanceCents } from "@/features/orders/rules";
 import type { OrderStatus } from "@/generated/prisma/enums";
 import { appendAudit, authorize, diff, withAudit, type TenantContext } from "@/lib/audit";
 import { withScope, type Tx } from "@/lib/db";
+import { can } from "@/lib/permissions";
 import { onlyDigits } from "@/lib/document";
-import { getFinancialSettings } from "@/features/transactions/service";
 import { todayIn } from "@/features/transactions/period";
 import { deleteReceipt } from "@/features/transactions/storage";
 import { anonymizedName } from "./rules";
@@ -306,27 +306,38 @@ export async function anonymizeCustomer(ctx: TenantContext, id: string, input: {
   for (const path of receipts) await deleteReceipt(ctx.organizationId, path);
 }
 
+/** Ids dos clientes cuja última movimentação (cadastro, pedido, recebimento) é anterior à retenção da empresa. */
+async function reviewIds(tx: Tx, ctx: TenantContext): Promise<string[]> {
+  const settings = await tx.organizationSettings.findUnique({ where: { organizationId: ctx.organizationId } });
+  const cutoff = new Date(`${todayIn(settings?.timezone ?? "America/Fortaleza")}T00:00:00.000Z`);
+  cutoff.setUTCMonth(cutoff.getUTCMonth() - (settings?.customerRetentionMonths ?? 24));
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    SELECT c.id FROM "Customer" c
+    LEFT JOIN "Order" o ON o."organizationId" = c."organizationId" AND o."customerId" = c.id AND o."deletedAt" IS NULL
+    LEFT JOIN "OrderPayment" p ON p."orderId" = o.id AND p."deletedAt" IS NULL
+    WHERE c."deletedAt" IS NULL AND c."anonymizedAt" IS NULL
+    GROUP BY c.id
+    HAVING GREATEST(
+      c."createdAt",
+      COALESCE(MAX(o."createdAt"), c."createdAt"),
+      COALESCE(MAX(p."paidAt")::timestamp, c."createdAt")
+    ) < ${cutoff}::timestamp`;
+  return rows.map((r) => r.id);
+}
+
+/** Aviso do Início: quantos clientes passaram da retenção. Sem permissão = 0, sem auditar negação (leitura passiva). */
+export async function countCustomersForReview(ctx: TenantContext): Promise<number> {
+  if (!can(ctx.role, "customer.anonymize")) return 0;
+  return withScope({ organizationId: ctx.organizationId }, async (tx) => (await reviewIds(tx, ctx)).length);
+}
+
 /** Admin: clientes cuja última movimentação é anterior à retenção da empresa. Nada é automático. */
 export async function listCustomersForReview(ctx: TenantContext): Promise<CustomerRow[]> {
   await authorize(ctx, "customer.anonymize");
-  const { timezone } = await getFinancialSettings(ctx);
   return withScope({ organizationId: ctx.organizationId }, async (tx) => {
-    const settings = await tx.organizationSettings.findUnique({ where: { organizationId: ctx.organizationId } });
-    const cutoff = new Date(`${todayIn(timezone)}T00:00:00.000Z`);
-    cutoff.setUTCMonth(cutoff.getUTCMonth() - (settings?.customerRetentionMonths ?? 24));
-    const ids = await tx.$queryRaw<{ id: string }[]>`
-      SELECT c.id FROM "Customer" c
-      LEFT JOIN "Order" o ON o."organizationId" = c."organizationId" AND o."customerId" = c.id AND o."deletedAt" IS NULL
-      LEFT JOIN "OrderPayment" p ON p."orderId" = o.id AND p."deletedAt" IS NULL
-      WHERE c."deletedAt" IS NULL AND c."anonymizedAt" IS NULL
-      GROUP BY c.id
-      HAVING GREATEST(
-        c."createdAt",
-        COALESCE(MAX(o."createdAt"), c."createdAt"),
-        COALESCE(MAX(p."paidAt")::timestamp, c."createdAt")
-      ) < ${cutoff}::timestamp`;
+    const ids = await reviewIds(tx, ctx);
     const customers = await tx.customer.findMany({
-      where: { id: { in: ids.map((r) => r.id) } },
+      where: { id: { in: ids } },
       select: listSelect,
       orderBy: { name: "asc" },
     });

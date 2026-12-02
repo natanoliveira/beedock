@@ -234,6 +234,8 @@ describe.skipIf(!APP_URL || !OWNER_URL)("service de clientes", () => {
     expect(ids).toContain(old.id);
     expect(ids).not.toContain(recent.id);
     expect(ids).not.toContain(oldWithOrder.id);
+    expect(await svc.countCustomersForReview(admin)).toBe(ids.length);
+    expect(await svc.countCustomersForReview(staff)).toBe(0);
   }, T);
 
   it("isolamento: B não lê nem altera cliente de A", async () => {
