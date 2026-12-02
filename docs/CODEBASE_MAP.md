@@ -1,5 +1,5 @@
 ---
-last_mapped: 2026-11-04T00:38:08Z
+last_mapped: 2026-12-02T00:00:00Z
 total_files: 487
 total_tokens: 425098
 ---
@@ -28,6 +28,7 @@ graph TB
         Neon[(Neon Postgres + RLS)]
         Blob[(Vercel Blob: logo público, comprovante privado)]
     end
+    Brevo[Brevo API: e-mail de convite]
     UI --> Layouts
     UI --> Actions
     UI --> Routes
@@ -36,7 +37,14 @@ graph TB
     Services --> Lib
     Lib -->|beedock_app pooled, set_config app.current_org| Neon
     Services --> Blob
+    Actions -->|após commit| Brevo
 ```
+
+## Deploy
+
+- **Produção na Vercel** (import do GitHub pelo painel; push em `main` publica). `vercel.json` ainda com `regions: ["iad1"]`; banco Neon em sa-east-1 → trocar para `gru1`.
+- Envs de prod: `DATABASE_URL` (papel `beedock_app`), `DIRECT_URL` (migrations), `AUTH_SECRET`, `AUTH_URL`, `AUDIT_HMAC_KEY`, `BLOB_READ_WRITE_TOKEN`, `BREVO_API_KEY`, `MAIL_FROM`, `SEED_MASTER_*`.
+- Migrations em prod: `prisma migrate deploy` com `DIRECT_URL` de prod (nunca `migrate dev`). Seed `--prune` é recusado em produção.
 
 ## Directory Structure
 
@@ -89,7 +97,7 @@ prompt-beedock.md        spec original do produto
 ### features/
 - **auth/**: `loginAction`, `logoutAction`; `verifyCredentials` (rate limit 20 falhas/IP/15min via auditoria, lockout 5 tentativas/15min, hash dummy constante, Session 7d; entra na empresa da Session mais recente por `lastSeenAt`, sem histórico no vínculo mais antigo), `revokeSession`, `hashPassword` (Argon2id).
 - **members/** (equipe): `service.ts` (`listTeam`, `changeMemberRole`, `setMemberActive`, `linkUser`, `inviteMember`, `revokeInvitation`; `assertCanManage` = ADMIN da empresa ou MASTER; guarda do último Admin ativo com `FOR UPDATE` → `LAST_ADMIN`; `ALREADY_MEMBER`, `USER_NOT_FOUND`); `switch.ts` (`listOrganizationOptions`, `switchOrganization` → `auth.switch_org`, `leaveOrganization`; MASTER entra/sai de qualquer empresa ACTIVE → `platform.org_enter`/`platform.org_leave`); `actions.ts` (invite/link/role/active/revoke com `organizationId` null = empresa da sessão, senão MASTER; `findUserByEmailAction`); `schemas.ts`.
-- **platform/** (MASTER): CRUD de empresa, convite Admin 48h (token só hash SHA-256), suspender/reativar (revoga sessões), logo; `invitations.ts` (público, rate limit); `errors.ts` (`FieldError`, `NotFoundError`); `seed-master.ts`; `invite-flash.ts` (cookie httpOnly 5min); `users.ts` (`listUsers` com busca/filtro por empresa/paginação 50, `getUser`, `findUserByEmail`; tudo em `withScope({ platform: true })`). Convite aceita papel ADMIN ou FUNCIONARIO; e-mail já cadastrado exige a senha atual e vincula (`/convite/[token]`); criar empresa com e-mail existente vincula como Admin sem convite.
+- **platform/** (MASTER): CRUD de empresa, convite Admin 48h (token só hash SHA-256), suspender/reativar (revoga sessões), logo; `invitations.ts` (público, rate limit); `errors.ts` (`FieldError`, `NotFoundError`); `seed-master.ts`; `invite-flash.ts` (cookie httpOnly 5min); `invite-mail.ts` (`sendInviteEmail`: e-mail do convite via Brevo depois do commit, auditoria `invitation.email`; chamado nas actions, nunca nos services/testes; cooldown 1 min no reenvio em `inviteMember(..., { cooldown: true })`); `users.ts` (`listUsers` com busca/filtro por empresa/paginação 50, `getUser`, `findUserByEmail`; tudo em `withScope({ platform: true })`). Convite aceita papel ADMIN ou FUNCIONARIO; e-mail já cadastrado exige a senha atual e vincula (`/convite/[token]`); criar empresa com e-mail existente vincula como Admin sem convite.
 - **transactions/**: `service.ts` (list paginado 50, `monthSummary`, create/update/delete soft, `keepPayerDocument`); `period.ts` (mês financeiro c/ dia inicial + timezone); `money.ts` (`parseBrl`, `valorPorExtenso`); `storage.ts` (Blob privado, magic bytes, `ownsPath`); `receipt*.ts` (PDF pdf-lib, emissão auditada).
 - **catalog/**: categorias + formas de pagamento + tipos de produto (ADMIN, `settings.manage`), duplicata case-insensitive, sugestão de reativar; categoria com `systemKey` (Pedidos/Estorno) renomeia mas não desativa.
 - **customers/**: `service.ts` (`listCustomers` com busca e saldo/em andamento sem N+1, `getCustomer`, `customerOptions`, `createCustomer`/`createCustomerInTx` (pedido com cliente novo), `updateCustomer`, `deleteCustomer` (recusa com pedidos), `anonymizeCustomer` (recusa com pedido OPEN/READY; limpa `payerName/payerDocument` dos lançamentos ligados; auditoria com motivo, `before` sem PII), `listCustomersForReview` (retenção, Admin)); `rules.ts` (`anonymizedName`); `schemas.ts`; `actions.ts`. Auditoria guarda `hasNote`, nunca a observação.
@@ -100,6 +108,7 @@ prompt-beedock.md        spec original do produto
 - **reports/**: `service.ts` (`monthlyReport`: totais via `sumByType` (mesma fonte de Início/Lançamentos), categorias com pct, `last6`, pedidos criados/entregues/cancelados no fuso da empresa, `amountToReceive` = posição de hoje); `csv.ts` (`transactionsCsv`); `pdf.ts` (`buildReportPdf`); `export.ts` (`exportReportPdf`/`exportTransactionsCsv` auditam `report.export` antes de devolver). Rotas `/relatorios/[mes]/relatorio.pdf` e `lancamentos.csv`.
 - **audit/**: `describe.ts` (`describeEvent`, `ACTION_GROUPS`, `groupWhere`), `queries.ts` (`listAuditEvents[Platform]` paginado por `seq`, `exportAuditEvents[Platform]` máx. 50.000, `recordHistory` máx. 200, `verifyOrgChain`/`verifyPlatformChains` em lotes), `filters.ts` (querystring → filtros, descarta inválidos), `export.ts` (`exportAuditCsv` → `audit.export`; `exportAuditCsvPlatform` → `platform.audit_export`; `auditPeople`), `actions.ts` (verificar). Leitura de `AuditLog` sempre via `withScope`.
 - **exports/**: `service.ts` (`exportCustomerData`, `exportMemberData`, `exportOrganizationData`, `exportOrganizationDataAsMaster`; evento gravado na mesma tx do `select`, falha = nada entregue; sem `passwordHash`/tokens/sessões/auditoria/arquivos), `respond.ts` (`jsonDownload`: 403/404, `no-store`). Rotas `.json` em clientes/[id], configuracoes/equipe/[userId], configuracoes/exportar e plataforma/empresas/[id].
+- **lib/mail.ts** (`sendMail` Brevo v3 via fetch, timeout 10s; `skipped` sem `BREVO_API_KEY`/`MAIL_FROM` ou em teste; `sent`/`failed`).
 - **lib/csv.ts** (`toCsv` BOM+`;`+CRLF, neutraliza `= + - @`, `csvMoney`, `csvDate`) e **lib/audit-verify.ts** (`verifyRows`, compartilhado com `scripts/audit-verify.ts`).
 - **organizations/defaults.ts**: `seedOrganizationDefaults(tx, orgId, settings)` — settings, categorias, formas de pagamento, tipos de produto.
 
