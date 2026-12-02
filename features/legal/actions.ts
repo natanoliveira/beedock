@@ -8,7 +8,8 @@ import { platformActor } from "@/features/platform/actor";
 import { type FormState, plainValues, toFormState } from "@/lib/form-state";
 import { requestMeta } from "@/lib/request";
 import { getCurrentSession } from "@/lib/session";
-import { acceptTermsSchema, publishLegalSchema } from "./schemas";
+import { acceptTermsSchema, platformSettingsSchema, publishLegalSchema } from "./schemas";
+import { updatePlatformSettings } from "./settings";
 import { acceptLegalDocuments, publishLegalDocument } from "./service";
 
 export async function acceptTermsAction(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -49,4 +50,17 @@ export async function publishLegalDocumentAction(_prev: FormState, fd: FormData)
   } catch (e) {
     return toFormState(e, "Não foi possível publicar.", values);
   }
+}
+
+/** MASTER: dados da plataforma (marcadores dos termos e rodapé público). */
+export async function savePlatformSettingsAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const values = plainValues(fd);
+  try {
+    const actor = await platformActor();
+    await updatePlatformSettings(actor, platformSettingsSchema.parse(values));
+  } catch (e) {
+    return toFormState(e, "Não foi possível salvar os dados.", values);
+  }
+  for (const path of ["/plataforma/dados", "/plataforma/termos", "/termos", "/privacidade", "/login"]) revalidatePath(path);
+  return { ok: true, values };
 }

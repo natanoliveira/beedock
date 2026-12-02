@@ -100,6 +100,7 @@ const PHRASES: Record<string, (e: DescribableEvent) => string> = {
   "platform.audit_export": () => "exportou a auditoria da plataforma",
   "platform.organization_export": () => "exportou os dados de uma empresa",
   "platform.legal_publish": () => "publicou uma nova versão dos termos",
+  "platform.settings_update": () => "alterou os dados da plataforma",
   "platform.organization_create": (e) => withLabel("criou", "a empresa", e),
   "platform.organization_update": (e) => withLabel("alterou", "a empresa", e),
   "platform.org_enter": () => "entrou numa empresa",

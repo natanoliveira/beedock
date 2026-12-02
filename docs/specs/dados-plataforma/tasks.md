@@ -8,7 +8,7 @@ Uma por vez; parar e reportar entre tasks.
 - [x] T2 — Marcadores puros (RF-03/04/05) [P com T1]
   - Arquivos: `features/legal/placeholders.ts`, `features/legal/placeholders.test.ts`
   - Pronto: teste unitário cobre preenchido, campo vazio (CA-05), desconhecido e `[PREENCHER` (CA-06), formatação CNPJ/WhatsApp
-- [ ] T3 — Salvar dados (RF-02, RF-09) — dep. T1
+- [x] T3 — Salvar dados (RF-02, RF-09) — dep. T1
   - Arquivos: `features/legal/schemas.ts`, `features/legal/settings.ts`, `features/legal/actions.ts`
   - Pronto: zod com erros por campo (CA-03); upsert + auditoria só do diff, sem evento se nada mudou (CA-09); não-MASTER barrado (CA-02)
 - [ ] T4 — Publicar com marcadores + overview (RF-04/05/06/07) — dep. T2, T3
