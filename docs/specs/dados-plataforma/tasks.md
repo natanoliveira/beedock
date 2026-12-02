@@ -4,8 +4,8 @@ Uma por vez; parar e reportar entre tasks.
 
 - [x] T1 — Schema e migration (RF-02 modelo)
   - Arquivos: `prisma/schema.prisma`, `prisma/migrations/20261202000000_platform_settings/migration.sql`
-  - Pronto: `prisma validate` ok; SQL com CHECK de linha única e `REVOKE DELETE`; aplicada no dev (usuário confirma qual banco)
-- [ ] T2 — Marcadores puros (RF-03/04/05) [P com T1]
+  - Pronto: `prisma validate` ok; SQL com CHECK de linha única e `REVOKE DELETE`; aplicada no banco do .env (2026-12-02)
+- [x] T2 — Marcadores puros (RF-03/04/05) [P com T1]
   - Arquivos: `features/legal/placeholders.ts`, `features/legal/placeholders.test.ts`
   - Pronto: teste unitário cobre preenchido, campo vazio (CA-05), desconhecido e `[PREENCHER` (CA-06), formatação CNPJ/WhatsApp
 - [ ] T3 — Salvar dados (RF-02, RF-09) — dep. T1
