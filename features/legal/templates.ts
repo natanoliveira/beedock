@@ -26,7 +26,7 @@ Trabalhamos para manter o serviço disponível, mas ele pode ficar indisponível
 [PREENCHER: condições comerciais do piloto/plano, ou "sem cobrança durante o piloto"].
 
 8. Encerramento
-A empresa pode pedir o encerramento a qualquer momento. O BeeDock pode suspender ou encerrar contas em caso de descumprimento destes termos ou de uso que ameace a segurança. Ao encerrar, a empresa pode pedir a exportação dos seus dados; o histórico de auditoria é mantido pelo prazo legal.
+A empresa pode pedir o encerramento a qualquer momento. O BeeDock pode suspender ou encerrar contas em caso de descumprimento destes termos ou de uso que ameace a segurança. Ao encerrar, a empresa pode exportar os seus dados (arquivo JSON) e tem 30 dias, contados da suspensão por encerramento, para fazê-lo; depois disso os dados da empresa são excluídos. O histórico de auditoria é mantido pelo prazo legal.
 
 9. Alterações destes termos
 Podemos atualizar estes termos. Quando houver nova versão, o sistema pede um novo aceite no próximo acesso.
@@ -51,11 +51,15 @@ Sobre os dados de acesso dos usuários, o controlador é [PREENCHER: razão soci
 Executar o contrato e prestar o serviço, cumprir obrigação legal e regulatória, e garantir a segurança e a prevenção a fraudes (registro de acessos e auditoria). Não vendemos dados nem os usamos para publicidade.
 
 5. Compartilhamento
-Usamos provedores de infraestrutura como operadores: hospedagem da aplicação, banco de dados e armazenamento de arquivos. Eles só tratam os dados para prestar o serviço ao BeeDock. Podemos compartilhar dados com autoridades quando a lei exigir.
+Usamos estes provedores como operadores, que só tratam os dados para prestar o serviço ao BeeDock:
+- Vercel (hospedagem da aplicação e armazenamento de arquivos, como logos e comprovantes);
+- Neon (banco de dados, em São Paulo);
+- Brevo (envio dos e-mails de convite, na União Europeia). Podemos compartilhar dados com autoridades quando a lei exigir.
 
 6. Armazenamento e retenção
-Os dados ficam em servidores em [PREENCHER: região dos dados, ex.: Estados Unidos], com transferência internacional amparada na LGPD. Mantemos os dados enquanto a conta existir e pelo prazo necessário depois disso: [PREENCHER: prazo de retenção após o encerramento].
-Os registros de auditoria (quem fez o quê e quando) são imutáveis por desenho e ficam guardados por 5 anos por obrigação legal. Eles podem conter o nome do titular e o contato mascarado, mesmo depois da anonimização do cadastro do cliente.
+O banco de dados e o processamento da aplicação ficam no Brasil (São Paulo). Alguns dados podem ser tratados fora do país pelos operadores acima, como o nome e o e-mail de quem recebe um convite (Brevo, União Europeia) e arquivos servidos pela rede de entrega da Vercel; essa transferência internacional segue o art. 33 da LGPD. Mantemos os dados enquanto a conta existir; após o encerramento, os dados da empresa são excluídos em até 30 dias.
+Os registros de auditoria (quem fez o quê e quando) são imutáveis por desenho e ficam guardados pelo prazo legal aplicável, para segurança e prevenção a fraudes. Não guardam documento, telefone ou e-mail completos (só mascarados), mas podem conter o nome do titular mesmo depois da anonimização do cadastro do cliente.
+Lançamentos financeiros avulsos (sem pedido) são registros contábeis da empresa: a anonimização do cliente não altera o nome de pagador digitado neles; a empresa, como controladora, pode editá-los.
 
 7. Segurança
 Isolamos os dados de cada empresa no banco, guardamos senhas com hash, usamos conexão criptografada, mantemos comprovantes em armazenamento privado e registramos as alterações em uma cadeia de auditoria à prova de adulteração.

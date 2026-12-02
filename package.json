@@ -74,7 +74,8 @@
       "zod@4": "^4.6.7",
       "hono@4": "^4.13.16",
       "@hono/node-server@2": "^2.1.6",
-      "body-parser@2": "^2.4.0"
+      "body-parser@2": "^2.4.0",
+      "minimatch@10": "^11.0.10"
     }
   }
 }
