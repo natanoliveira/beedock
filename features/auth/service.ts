@@ -149,6 +149,10 @@ export async function verifyCredentials(email: string, password: string, meta: R
     // ponytail: limpeza no login em vez de tarefa agendada; vira Vercel Schedule se a tabela crescer
     const stale = new Date(Date.now() - SESSION_PURGE_DAYS * 86_400_000);
     await tx.session.deleteMany({ where: { OR: [{ expiresAt: { lt: stale } }, { revokedAt: { lt: stale } }] } });
+    // convites guardam nome/e-mail/telefone; telas só listam os pendentes. RLS limita à empresa do login (MASTER: todas)
+    await tx.invitation.deleteMany({
+      where: { OR: [{ expiresAt: { lt: stale } }, { acceptedAt: { lt: stale } }, { revokedAt: { lt: stale } }] },
+    });
     await appendAudit(tx, actor, { action: "auth.login", entityType: "Session", entityId: created.id });
     return created;
   });

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import { AppToaster } from "@/components/atoms/AppToaster";
 import { NavigationProgress } from "@/components/atoms/NavigationProgress";
@@ -21,7 +22,9 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // nonce da CSP (proxy.ts) só entra em página renderizada por request; nenhuma página fica estática
+  await connection();
   return (
     <html lang="pt-BR" className={`${display.variable} ${body.variable} h-full antialiased`}>
       {/* extensões do navegador (ex.: ColorZilla) injetam atributos no body antes da hidratação */}

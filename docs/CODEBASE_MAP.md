@@ -215,7 +215,7 @@ Publicar versão (MASTER, `/plataforma/termos`) cria `LegalDocument` + `platform
 
 ## Conventions
 
-- Proteção de rota só em layouts/pages/actions/route handlers (`requireTenant`/`requireMaster`) — **não há middleware/proxy**. Toda página, action e route handler nova chama o guard.
+- Proteção de rota só em layouts/pages/actions/route handlers (`requireTenant`/`requireMaster`) — `proxy.ts` só gera a CSP com nonce por request (sem autenticação). Toda página, action e route handler nova chama o guard.
 - Toda escrita: `authorize` → `withAudit`. Leitura de model tenant só dentro de `withScope`.
 - Dinheiro em centavos inteiros; datas `@db.Date` UTC meia-noite; soft delete (`deletedAt`).
 - Actions retornam `FormState` (`fieldErrors` com nomes dos campos, `values` para repopular); `unstable_rethrow` para redirect.
@@ -224,7 +224,8 @@ Publicar versão (MASTER, `/plataforma/termos`) cria `LegalDocument` + `platform
 
 ## Gotchas
 
-- Login apaga sessões expiradas/revogadas há mais de 30 dias (`SESSION_PURGE_DAYS`, LGPD: IP/navegador); sem tarefa agendada.
+- Login apaga sessões e convites encerrados (expirados/aceitos/revogados) há mais de 30 dias (`SESSION_PURGE_DAYS`, LGPD); convites só da empresa do login (MASTER: todos); sem tarefa agendada.
+- CSP: `proxy.ts` gera nonce por request + `'strict-dynamic'`; `app/layout.tsx` chama `connection()` para nenhuma página HTML ficar estática (estática não recebe nonce e teria os scripts bloqueados). `style-src` mantém `'unsafe-inline'`. Demais cabeçalhos em `next.config.ts`. Funções em `gru1` (`vercel.json`).
 - Dependências: `pnpm.overrides` força versões corrigidas de transitivas (cross-spawn, effect, zod, hono, body-parser); `shadcn` é devDependency (só CLI + `shadcn/tailwind.css` no build).
 - RLS habilitado mas **não FORCE** na migration `rls_audit`; papel owner ignora — app protegido por `assertRlsRole()` (conectar com `beedock_app`).
 - `Session`, `User`, `Organization` sem RLS — consultáveis via `db.x` fora de `withScope`. `include: { memberships }` fora de `withScope` volta vazio (RLS).
