@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrar em empresa — loading</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#ece3cf;color:#1e160c;padding:24px}
+h1{font-size:20px;margin:0 0 4px}p.s{margin:0 0 16px;color:#6b5b43;font-size:14px;max-width:760px}
+nav{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+nav button{border:1px solid #1e160c;background:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button.on{background:#1e160c;color:#f5a400}
+.frame{background:#fbf6ea;border:1px solid #e6d9ba;border-radius:12px;overflow:hidden;position:relative;margin:0 auto;height:560px;transition:width .2s}
+.frame.desk{width:1100px;max-width:100%}.frame.mob{width:390px}
+header{background:#1e160c;color:#f7eedc;position:relative}
+header .tp{height:6px;background:repeating-linear-gradient(-45deg,#f5a400 0 12px,#1e160c 12px 24px)}
+header .in{display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:56px}
+.hx{width:28px;height:32px;background:#f5a400;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);flex:none}
+.brand{font-weight:800;letter-spacing:.2px}
+.sw{border:1px solid #ffffff33;border-radius:8px;padding:8px 10px;font-size:13px;font-weight:700;opacity:.8}
+.sw.dis{opacity:.5}
+.mob .menu{display:none}.menu{display:flex;gap:4px;font-size:13px;margin-left:auto}.menu span{padding:8px 10px;border-radius:8px;opacity:.75}
+.prog{position:absolute;left:0;bottom:0;height:6px;width:62%;background:repeating-linear-gradient(-45deg,#fff8 0 12px,#f5a400 12px 24px);clip-path:inset(0 0 0 0);animation:grow 2.4s ease-out infinite}
+@keyframes grow{from{width:5%}to{width:85%}}
+main{padding:24px}.mob main{padding:16px}
+.t{font-weight:800;font-size:24px;margin:0 0 16px}
+.tbl{border:1px solid #e6d9ba;border-radius:10px;background:#fff;overflow:hidden}
+.tbl div{display:flex;justify-content:space-between;padding:12px 14px;border-top:1px solid #f0e6cf;font-size:14px}.tbl div:first-child{border-top:0;font-weight:700;background:#f3ead3}
+/* opção A: sobreposição */
+.ov{position:absolute;inset:62px 0 0 0;background:#fbf6eaE6;backdrop-filter:blur(2px);display:grid;place-items:center;text-align:center}
+.ov .box{display:grid;gap:12px;justify-items:center;padding:24px}
+.spin{width:56px;height:64px;position:relative}
+.spin i{position:absolute;inset:0;background:#f5a400;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);animation:pulse 1.2s ease-in-out infinite}
+.spin i+i{inset:10px 9px;background:#fbf6ea;animation-delay:.15s}
+@keyframes pulse{0%,100%{transform:scale(.88);opacity:.55}50%{transform:scale(1);opacity:1}}
+.ov b{font-size:18px}.ov small{color:#6b5b43;font-size:14px}
+/* opção B: esqueleto do Início */
+.sk{background:linear-gradient(90deg,#f3ead3 25%,#faf3e2 50%,#f3ead3 75%);background-size:200% 100%;animation:sh 1.3s linear infinite;border-radius:8px}
+@keyframes sh{to{background-position:-200% 0}}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:16px 0}.mob .kp{grid-template-columns:repeat(2,1fr);gap:10px}
+.lbl{display:flex;align-items:center;gap:8px;font-size:14px;color:#6b5b43;margin-bottom:12px}
+.dot{width:10px;height:12px;background:#f5a400;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);animation:pulse 1.2s infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+section{display:none}section.on{display:block}
+</style></head><body>
+<h1>Plataforma → entrar em empresa: loading</h1>
+<p class="s">Hoje, ao escolher a empresa no dropdown, a tela da plataforma fica parada (só a barra zebrada corre) até o Início da empresa chegar. Duas opções para o tempo de espera. Dropdown fica desabilitado nos dois casos; reduz movimento respeitado.</p>
+<nav id="opt"><button class="on" data-t="a">A. Sobreposição com nome da empresa</button><button data-t="b">B. Esqueleto do Início</button><button data-t="z">Hoje (sem loading)</button></nav>
+<nav id="vp"><button class="on" data-v="desk">Desktop 1280</button><button data-v="mob">Celular 390</button></nav>
+
+<div class="frame desk" id="f">
+  <header><div class="tp"></div><div class="in"><div class="hx"></div><span class="brand">BeeDock · Plataforma</span>
+    <span class="sw dis">Entrar em empresa ⇅</span>
+    <div class="menu"><span>Empresas</span><span>Usuários</span><span>Auditoria</span><span>Termos</span></div></div>
+    <div class="prog"></div></header>
+
+  <section id="a" class="on">
+    <main><p class="t">Empresas</p><div class="tbl"><div><span>Empresa</span><span>Situação</span></div><div><span>Estampa Arte</span><span>Ativa</span></div><div><span>Caneca &amp; Cia</span><span>Ativa</span></div><div><span>Camisetaria Sul</span><span>Suspensa</span></div></div></main>
+    <div class="ov" role="status" aria-live="polite" aria-busy="true"><div class="box">
+      <div class="spin"><i></i><i></i></div>
+      <b>Entrando em Estampa Arte…</b><small>Carregando os dados da empresa</small>
+    </div></div>
+  </section>
+
+  <section id="b">
+    <main role="status" aria-busy="true" aria-label="Carregando Estampa Arte">
+      <div class="lbl"><span class="dot"></span>Entrando em <b style="color:#1e160c">Estampa Arte</b>…</div>
+      <div class="sk" style="height:36px;width:220px"></div>
+      <div class="kp"><div class="sk" style="height:86px"></div><div class="sk" style="height:86px"></div><div class="sk" style="height:86px"></div><div class="sk" style="height:86px"></div></div>
+      <div class="sk" style="height:48px;margin-bottom:16px"></div>
+      <div class="sk" style="height:20px;width:160px;margin-bottom:10px"></div>
+      <div class="sk" style="height:140px"></div>
+    </main>
+  </section>
+
+  <section id="z">
+    <main><p class="t">Empresas</p><div class="tbl"><div><span>Empresa</span><span>Situação</span></div><div><span>Estampa Arte</span><span>Ativa</span></div><div><span>Caneca &amp; Cia</span><span>Ativa</span></div><div><span>Camisetaria Sul</span><span>Suspensa</span></div></div>
+    <p class="s" style="margin-top:16px">Página continua clicável e sem aviso; parece travada em conexões lentas.</p></main>
+  </section>
+</div>
+<script>
+const f=document.getElementById('f');
+document.querySelectorAll('#opt button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#opt button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on')});
+document.querySelectorAll('#vp button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#vp button').forEach(e=>e.classList.remove('on'));b.classList.add('on');f.className='frame '+b.dataset.v});
+</script>
+</body></html>
