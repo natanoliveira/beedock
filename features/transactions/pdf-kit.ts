@@ -107,7 +107,6 @@ export function wrap(font: PDFFont, text: string, size: number, maxWidth: number
 }
 
 const MAX_LOGO_BYTES = 2_097_152;
-const LOGO_HOST = ".public.blob.vercel-storage.com";
 
 async function readLimited(res: Response): Promise<Buffer> {
   const declared = Number(res.headers.get("content-length") ?? 0);
@@ -131,10 +130,11 @@ async function readLimited(res: Response): Promise<Buffer> {
 
 export async function fetchLogo(raw: string): Promise<Uint8Array | null> {
   try {
-    const url = new URL(raw);
-    if (url.protocol !== "https:" || !url.hostname.endsWith(LOGO_HOST)) throw new Error("logo host not allowed");
-    const res = await fetch(url, { signal: AbortSignal.timeout(3000), redirect: "error" });
-    if (!res.ok) throw new Error(`status ${res.status}`);
+    // import tardio: logo.ts é server-only e o PDF é testado fora do servidor com logo pronto
+    const { readLogoByUrl } = await import("@/features/organizations/logo");
+    const file = await readLogoByUrl(raw);
+    if (!file) throw new Error("logo not found");
+    const res = new Response(file.stream);
     const input = await readLimited(res);
     const png = await sharp(input, { limitInputPixels: 4096 * 4096 })
       .resize({ width: 400, height: 400, fit: "inside", withoutEnlargement: true })
@@ -146,7 +146,6 @@ export async function fetchLogo(raw: string): Promise<Uint8Array | null> {
     return null;
   }
 }
-
 
 export type Letterhead = {
   pdf: PDFDocument;

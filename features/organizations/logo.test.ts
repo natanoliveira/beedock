@@ -19,7 +19,9 @@ beforeEach(() => vi.clearAllMocks());
 
 describe("storeLogo", () => {
   it("envia PNG válido", async () => {
-    expect(await storeLogo("o1", fd("image/png"))).toEqual({ url: expect.stringContaining("logo-1.webp") });
+    expect(await storeLogo("o1", fd("image/png"))).toEqual({
+      url: expect.stringMatching(/^\/logo\/o1\/logo-\d+\.webp$/),
+    });
     expect(blob.put).toHaveBeenCalledOnce();
   });
   it("recusa tipo, tamanho e ausência", async () => {
@@ -37,14 +39,15 @@ describe("storeLogo", () => {
 });
 
 describe("deleteLogoBlob", () => {
-  const own = "https://x.public.blob.vercel-storage.com/org/o1/logo-1.webp";
-  it("apaga blob da própria empresa com token e URL", async () => {
+  const own = "/logo/o1/logo-1.webp";
+  it("apaga blob privado da própria empresa pelo pathname", async () => {
     await deleteLogoBlob(own, "o1");
-    expect(blob.del).toHaveBeenCalledWith(own, { token: "vercel_blob_rw_abc123_xyz" });
+    expect(blob.del).toHaveBeenCalledWith("org/o1/logo-1.webp", { token: "vercel_blob_rw_abc123_xyz" });
   });
   it("não apaga de outra empresa, URL antiga ou inválida", async () => {
     await deleteLogoBlob(own, "o2");
-    await deleteLogoBlob("https://x.public.blob.vercel-storage.com/logos/old.webp", "o1");
+    await deleteLogoBlob("https://x.public.blob.vercel-storage.com/org/o1/logo-1.webp", "o1");
+    await deleteLogoBlob("/logo/o1/../o2/logo-1.webp", "o1");
     await deleteLogoBlob("não é url", "o1");
     expect(blob.del).not.toHaveBeenCalled();
   });

@@ -1,6 +1,9 @@
 import { writeFileSync } from "node:fs";
 import { PDFDocument } from "pdf-lib";
 import { afterEach, describe, expect, it, vi } from "vitest";
+const logo = vi.hoisted(() => ({ readLogoByUrl: vi.fn() }));
+vi.mock("@/features/organizations/logo", () => logo);
+
 import { buildReceiptPdf, receiptLines, receiptNumber, type ReceiptData } from "./receipt-pdf";
 
 const base = (): ReceiptData => ({
@@ -83,37 +86,29 @@ describe("buildReceiptPdf", () => {
   });
 });
 
-describe("logo (SSRF)", () => {
+describe("logo (store privado)", () => {
   afterEach(() => vi.unstubAllGlobals());
   const withLogo = (logoUrl: string): ReceiptData => {
     const d = base();
     d.org.logoUrl = logoUrl;
     return d;
   };
-  it("http e host fora do Blob não fazem fetch", async () => {
+  it("nunca faz fetch de URL externa; só lê pelo Blob privado", async () => {
     const f = vi.fn();
     vi.stubGlobal("fetch", f);
-    for (const u of [
-      "http://abc.public.blob.vercel-storage.com/l.webp",
-      "https://evil.example.com/l.webp",
-      "https://public.blob.vercel-storage.com.evil.com/l.webp",
-      "não é url",
-    ]) {
+    logo.readLogoByUrl.mockResolvedValue(null);
+    for (const u of ["https://evil.example.com/l.webp", "/logo/o1/logo-1.webp", "não é url"]) {
       expect((await PDFDocument.load(await buildReceiptPdf(withLogo(u)))).getPageCount()).toBe(1);
     }
     expect(f).not.toHaveBeenCalled();
+    expect(logo.readLogoByUrl).toHaveBeenCalledWith("/logo/o1/logo-1.webp");
   });
-  it("content-length acima de 2 MB é recusado e o PDF sai sem logo", async () => {
-    const f = vi.fn<typeof fetch>(async () => new Response(new Uint8Array(10), { headers: { "content-length": "3000000" } }));
-    vi.stubGlobal("fetch", f);
-    const bytes = await buildReceiptPdf(withLogo("https://abc.public.blob.vercel-storage.com/l.webp"));
-    expect(f).toHaveBeenCalledTimes(1);
-    expect(f.mock.calls[0]![1]).toMatchObject({ redirect: "error" });
-    expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
-  });
-  it("corpo acima de 2 MB sem content-length é cortado", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array(2_200_000))));
-    const bytes = await buildReceiptPdf(withLogo("https://abc.public.blob.vercel-storage.com/l.webp"));
+  it("logo acima de 2 MB é cortado e o PDF sai sem logo", async () => {
+    logo.readLogoByUrl.mockResolvedValue({
+      stream: new Response(new Uint8Array(2_200_000)).body!,
+      contentType: "image/png",
+    });
+    const bytes = await buildReceiptPdf(withLogo("/logo/o1/logo-1.webp"));
     expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
   });
 });
