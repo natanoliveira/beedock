@@ -5,5 +5,7 @@ export type AuthTemplateProps = {
   subtitle?: string;
   eyebrow?: string;
   footer?: string;
+  /** Dados da plataforma no rodapé (nome · razão social · CNPJ · encarregado). */
+  platformLine?: string | null;
   children: ReactNode;
 };

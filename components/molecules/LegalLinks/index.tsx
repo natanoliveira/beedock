@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 
-/** Links legais do rodapé (Termos de Uso · Privacidade). */
-export function LegalLinks({ className }: { className?: string }) {
-  return (
+/** Links legais do rodapé (Termos de Uso · Privacidade) + linha opcional com os dados da plataforma. */
+export function LegalLinks({ className, platformLine }: { className?: string; platformLine?: string | null }) {
+  const nav = (
     <nav
       aria-label="Documentos legais"
       className={cn("text-muted-foreground flex items-center justify-center gap-2 text-[13px]", className)}
@@ -15,5 +15,12 @@ export function LegalLinks({ className }: { className?: string }) {
         Privacidade
       </a>
     </nav>
+  );
+  if (!platformLine) return nav;
+  return (
+    <div className="grid gap-0.5">
+      {nav}
+      <p className="text-muted-foreground text-center text-xs text-balance">{platformLine}</p>
+    </div>
   );
 }

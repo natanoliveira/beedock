@@ -17,7 +17,7 @@ const CELLS = Array.from({ length: 20 }, (_, i) =>
   FILLED.has(i) ? "bg-primary" : HALF.has(i) ? "bg-primary/35" : "bg-primary/7",
 );
 
-export function AuthTemplate({ title, subtitle, eyebrow, footer, children }: AuthTemplateProps) {
+export function AuthTemplate({ title, subtitle, eyebrow, footer, platformLine, children }: AuthTemplateProps) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <aside
@@ -92,7 +92,7 @@ export function AuthTemplate({ title, subtitle, eyebrow, footer, children }: Aut
           </div>
           {children}
           {footer && <p className="text-muted-foreground text-center text-[13px]">{footer}</p>}
-          <LegalLinks className="-mt-3" />
+          <LegalLinks className="-mt-3" platformLine={platformLine} />
         </div>
       </main>
     </div>

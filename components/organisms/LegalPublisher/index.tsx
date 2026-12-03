@@ -10,9 +10,14 @@ import type { LegalPublisherProps } from "./LegalPublisher.types";
 function PublishForm({
   type,
   initialContent,
+  template,
+  canRestart,
   publishAction,
   onClose,
-}: Pick<LegalPublisherProps, "type" | "initialContent" | "publishAction"> & { onClose: () => void }) {
+}: Pick<LegalPublisherProps, "type" | "initialContent" | "template" | "publishAction"> & {
+  canRestart: boolean;
+  onClose: () => void;
+}) {
   const [content, setContent] = useState(initialContent);
   const [confirmed, setConfirmed] = useState(false);
   const [state, formAction, pending] = useActionState(
@@ -52,6 +57,11 @@ function PublishForm({
           aria-describedby={error ? `legal-${type}-err` : undefined}
           className="bg-background focus-visible:ring-ring/50 max-h-[50dvh] min-h-48 w-full rounded-lg border-2 px-3.5 py-3 font-mono text-sm leading-relaxed outline-none focus-visible:ring-3"
         />
+        {canRestart && content !== template && (
+          <AppButton type="button" tone="outline" className="justify-self-start" onClick={() => setContent(template)}>
+            Recomeçar do rascunho
+          </AppButton>
+        )}
         <div className="flex justify-between gap-3 text-xs">
           <span id={`legal-${type}-err`} role={error ? "alert" : undefined} className="text-expense font-bold">
             {error}
@@ -88,7 +98,15 @@ function PublishForm({
 }
 
 /** Seção de um documento legal: versão vigente, adesão, histórico e publicação (MASTER). */
-export function LegalPublisher({ title, current, acceptedCount, activeUsers, history, ...form }: LegalPublisherProps) {
+export function LegalPublisher({
+  title,
+  current,
+  acceptedCount,
+  activeUsers,
+  history,
+  staleData,
+  ...form
+}: LegalPublisherProps) {
   const [open, setOpen] = useState(false);
   return (
     <section aria-labelledby={`sec-${form.type}`} className="bg-card grid gap-4 rounded-xl border-2 p-5">
@@ -112,6 +130,11 @@ export function LegalPublisher({ title, current, acceptedCount, activeUsers, his
           Publicar nova versão
         </AppButton>
       </div>
+      {current && staleData && (
+        <p role="status" className="bg-warning-soft border-warning/30 rounded-lg border px-3 py-2.5 text-sm font-bold">
+          Dados da plataforma mudaram depois da v{current.version}. Publique uma nova versão.
+        </p>
+      )}
       <div className="grid gap-1.5">
         <h3 className="text-muted-foreground text-xs font-black tracking-wide uppercase">Histórico</h3>
         {history.length === 0 ? (
@@ -133,7 +156,7 @@ export function LegalPublisher({ title, current, acceptedCount, activeUsers, his
         title={`Publicar ${title}`}
         description="Edite o texto e publique uma nova versão. Versões antigas ficam no histórico."
       >
-        <PublishForm {...form} onClose={() => setOpen(false)} />
+        <PublishForm {...form} canRestart={!!current} onClose={() => setOpen(false)} />
       </ResponsiveModal>
     </section>
   );

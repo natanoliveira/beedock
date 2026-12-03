@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/organisms/LoginForm";
 import { AuthTemplate } from "@/components/templates/AuthTemplate";
 import { loginAction } from "@/features/auth/actions";
+import { platformFooterLine } from "@/features/legal/settings";
 import { getCurrentSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -19,6 +20,7 @@ export default async function LoginPage({
   const email = typeof sp.email === "string" ? sp.email : undefined;
   const session = await getCurrentSession();
   if (session) redirect(session.user.isMaster && !session.organization ? "/plataforma" : "/inicio");
+  const platformLine = await platformFooterLine();
 
   return (
     <AuthTemplate
@@ -26,10 +28,17 @@ export default async function LoginPage({
       title="Entrar"
       footer="Acesso criado pelo administrador da sua empresa."
       subtitle="Use o e-mail e a senha da sua conta."
+      platformLine={platformLine}
     >
       <LoginForm
         action={loginAction}
-        notice={linked ? "Acesso liberado. Entre com seu e-mail e senha." : created ? "Conta criada. Entre com seu e-mail e senha." : undefined}
+        notice={
+          linked
+            ? "Acesso liberado. Entre com seu e-mail e senha."
+            : created
+              ? "Conta criada. Entre com seu e-mail e senha."
+              : undefined
+        }
         defaultEmail={accepted ? email : undefined}
       />
     </AuthTemplate>

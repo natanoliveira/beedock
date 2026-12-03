@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { BrandMark } from "@/components/atoms/BrandMark";
+import { LegalLinks } from "@/components/molecules/LegalLinks";
 import { LegalDocumentView } from "@/components/organisms/LegalDocumentView";
 import { db } from "@/lib/db";
 import type { LegalDocumentType } from "@/generated/prisma/enums";
 import { currentLegalDocuments } from "@/features/legal/service";
+import { platformFooterLine } from "@/features/legal/settings";
 
 /** Página pública de um documento legal vigente (dinâmica: lê o banco a cada acesso). */
 export async function PublicLegalPage({ type, title }: { type: LegalDocumentType; title: string }) {
   await connection();
-  const doc = (await currentLegalDocuments(db)).find((d) => d.type === type);
+  const [docs, platformLine] = await Promise.all([currentLegalDocuments(db), platformFooterLine()]);
+  const doc = docs.find((d) => d.type === type);
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-prose content-start gap-6 px-4 py-8 md:py-12">
       <div className="flex items-center justify-between gap-3">
@@ -40,6 +43,7 @@ export async function PublicLegalPage({ type, title }: { type: LegalDocumentType
           <p className="text-muted-foreground">Documento ainda não publicado.</p>
         </section>
       )}
+      {platformLine && <LegalLinks platformLine={platformLine} className="border-t pt-4" />}
     </main>
   );
 }

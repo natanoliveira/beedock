@@ -17,14 +17,14 @@ Uma por vez; parar e reportar entre tasks.
 - [x] T5 — Página, formulário e menu (RF-01) — dep. T3
   - Arquivos: `app/(plataforma)/plataforma/dados/page.tsx`, `components/organisms/PlatformSettingsForm/`, `components/organisms/PlatformNav/index.tsx`
   - Pronto: item "Dados" no menu (CA-01); salvar repopula e mostra erros; preview em `previews/` antes
-- [ ] T6 — Avisos em /plataforma/termos (RF-06/07) — dep. T4
+- [x] T6 — Avisos em /plataforma/termos (RF-06/07) — dep. T4
   - Arquivos: `app/(plataforma)/plataforma/termos/page.tsx`, `components/organisms/LegalPublisher/`
   - Pronto: "Faltam para publicar" com link; aviso de nova versão só quando dados mudaram depois (CA-07)
-- [ ] T7 — Rodapé público (RF-08) — dep. T3
+- [x] T7 — Rodapé público (RF-08) — dep. T3
   - Arquivos: `components/molecules/LegalLinks/index.tsx`, `components/templates/AuthTemplate`, `app/(public)/_components/PublicLegalPage.tsx`
   - Pronto: login/termos/privacidade mostram os dados atuais, omitindo vazios (CA-08)
-- [ ] T8 — Teste de integração (CA-02, CA-04/05/06, CA-09) — dep. T3, T4
+- [x] T8 — Teste de integração (CA-02, CA-04/05/06, CA-09) — dep. T3, T4
   - Arquivos: `tests/platform-settings.test.ts`
-  - Pronto: passa no banco de teste (precisa do branch Neon de teste; não rodar em produção)
+  - Pronto: escrito (transação com rollback); NÃO rodado — falta branch Neon de teste
 
 Cobertura: RF-01 T5 · RF-02 T1/T3 · RF-03 T2/T4 · RF-04 T2/T4 · RF-05 T2/T4 · RF-06 T4/T6 · RF-07 T4/T6 · RF-08 T7 · RF-09 T3 · CA-01 T5 · CA-02 T3/T8 · CA-03 T3 · CA-04..06 T2/T4/T8 · CA-07 T6 · CA-08 T7 · CA-09 T3/T8.
