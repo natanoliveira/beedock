@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { AppButton } from "@/components/atoms/AppButton";
 import { FormField } from "@/components/molecules/FormField";
+import { PasswordField } from "@/components/molecules/PasswordField";
 import type { LoginFormProps } from "./LoginForm.types";
 
 export function LoginForm({ action, defaultEmail, notice }: LoginFormProps) {
@@ -24,7 +25,7 @@ export function LoginForm({ action, defaultEmail, notice }: LoginFormProps) {
         defaultValue={state.email ?? defaultEmail}
         required
       />
-      <FormField label="Senha" name="password" type="password" autoComplete="current-password" required />
+      <PasswordField label="Senha" name="password" autoComplete="current-password" required />
       {state.error && (
         <p role="alert" className="bg-expense-soft text-expense rounded-lg px-3 py-2.5 text-sm font-bold">
           {state.error}
